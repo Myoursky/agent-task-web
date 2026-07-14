@@ -1,39 +1,134 @@
 # Agent Task Web
 
-前端开发者 Agent 转型计划的 TypeScript、Node.js 与 Next.js 主线项目目录。
+前端开发者 Agent 转型计划的 TypeScript、Node.js 与 Next.js 主线项目。当前阶段已经建立可独立启动、检查、测试和构建的服务端工程底座。
 
-相邻的 [`../agent-task-api/`](../agent-task-api/) 保留 FastAPI 对照工程；新的 Web、API、Agent Runtime 和 Node Worker 将在本目录中开发，避免两套技术栈的依赖与配置相互干扰。
+## 技术栈
 
-## 计划技术栈
+- Node.js 24 LTS
+- pnpm 10
+- Next.js 16（App Router）与 React 19
+- TypeScript strict
+- Zod 运行时校验
+- Pino 结构化日志
+- ESLint、Prettier、Vitest
 
-- TypeScript
-- Node.js
-- Next.js（App Router）
-- pnpm
-- Zod
-- PostgreSQL
-- Drizzle ORM
-- Redis + Node Worker
-- Vitest + Playwright
+项目路径包含中文字符，因此开发和构建脚本显式使用 Webpack，规避当前 Turbopack 的 UTF-8 路径崩溃问题。
 
-## 计划目录
+## 开始使用
+
+先安装 [Node.js 24 LTS](https://nodejs.org/) 并启用 Corepack：
+
+```bash
+corepack enable
+corepack prepare pnpm@10.5.2 --activate
+pnpm install
+cp .env.example .env.local
+```
+
+启动开发服务：
+
+```bash
+pnpm dev
+```
+
+打开 <http://localhost:3000>，健康检查地址为 <http://localhost:3000/api/health>。
+
+## 质量命令
+
+```bash
+pnpm lint          # ESLint 静态检查
+pnpm format:check  # Prettier 格式检查
+pnpm typecheck     # TypeScript strict 类型检查
+pnpm test          # Vitest 单元与接口测试
+pnpm build         # Next.js 生产构建
+pnpm check         # 顺序运行以上全部质量门禁
+```
+
+## Git 提交与自动测试
+
+安装依赖时，`prepare` 脚本会自动启用 Husky。项目配置了三类本地 Git Hook：
+
+- `pre-commit`：lint-staged 只检查并修复已暂存的代码、配置和文档文件。
+- `commit-msg`：commitlint 校验 Conventional Commits 格式，标题最长 100 个字符。
+- `pre-push`：运行 TypeScript 类型检查和全部 Vitest 测试。
+
+推荐的提交信息：
+
+```text
+feat(server): 增加健康检查接口
+fix(config): 修复环境变量校验
+test(http): 补充请求 ID 测试
+docs(readme): 完善启动说明
+```
+
+Git Hook 只进行检查，不会自动执行 `git add` 或 `git commit`。开发者确认差异并手动提交：
+
+```bash
+git diff --staged
+git commit -m "feat(server): initialize service foundation"
+```
+
+推送到 `main` 或创建 Pull Request 时，[GitHub Actions](.github/workflows/ci.yml) 会在 Node.js 24 环境使用冻结锁文件安装依赖，并运行完整的 `pnpm check`。CI 只有只读仓库权限，不会自动修改或提交代码。
+
+## 已建立的服务端约定
+
+- `src/server/config/env.ts`：所有环境变量先通过 Zod 校验，非法配置会在服务初始化时直接失败。
+- `src/server/schemas/`：集中放置外部输入合同；业务代码通过 `parseInput` 获取经过校验的类型安全数据。
+- `src/server/http/route-handler.ts`：统一建立请求上下文、记录结构化访问日志并映射错误响应。
+- `src/server/errors/`：使用 `AppError` 表达可公开的错误码、HTTP 状态和详情。
+- `x-request-id`：只接受合法 UUID；缺失或非法时由服务生成，并同时写入响应头、响应体和日志。
+- 日志中的认证信息和 Cookie 默认脱敏。
+
+健康检查响应示例：
+
+```json
+{
+  "environment": "development",
+  "requestId": "c3479ccd-914d-4db9-a58b-843c078fe711",
+  "status": "ok",
+  "timestamp": "2026-07-14T00:00:00.000Z",
+  "uptimeSeconds": 12
+}
+```
+
+错误响应统一为：
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "请求参数校验失败",
+    "requestId": "c3479ccd-914d-4db9-a58b-843c078fe711",
+    "details": {}
+  }
+}
+```
+
+## 目录结构
 
 ```text
 agent-task-web/
 ├── src/
-│   ├── app/                 # 页面、Server Components 与 Route Handlers
+│   ├── app/                    # 页面与 Route Handlers
+│   │   └── api/health/         # 健康检查
+│   ├── instrumentation.ts      # Node 服务启动校验
 │   └── server/
-│       ├── auth/            # 认证、会话与授权
-│       ├── db/              # Drizzle、Schema 与数据库连接
-│       ├── repositories/    # 数据访问
-│       ├── services/        # 业务规则与用例
-│       ├── schemas/         # Zod 输入输出合同
-│       ├── agent/           # Agent Runtime 与工具执行
-│       └── errors/          # 错误码与 HTTP 映射
+│       ├── config/             # 环境配置
+│       ├── errors/             # 领域错误与 HTTP 映射
+│       ├── http/               # 请求上下文、请求 ID
+│       └── schemas/            # Zod 外部输入合同
 ├── tests/
 │   ├── unit/
 │   └── integration/
-└── worker/                  # 后续长任务 Node Worker
+└── worker/                     # 后续长任务 Node Worker（规划）
 ```
 
-下一步是在本目录初始化 Next.js TypeScript 项目，并建立 `lint`、`typecheck`、`test` 和 `build` 质量命令。
+后续业务模块保持 `Route Handler → Schema → Service → Repository` 的单向依赖。页面/API 层不直接访问数据库，Service 不依赖 HTTP 对象。
+
+## Node.js 与浏览器运行时的关键差异
+
+- Node.js 提供文件系统、进程、原生网络等服务端 API；浏览器提供 DOM、渲染和受沙箱限制的 Web API。
+- 两者都有事件循环，但阶段、任务调度细节和可用 API 不同。不要假设浏览器中的计时器顺序能原样复制到 Node.js。
+- Node.js Stream 适合处理大文件和网络数据，能通过背压限制内存占用；Web Streams API 的接口不同，跨运行时时需确认类型。
+- `AbortSignal` 可统一取消请求、计时器和支持取消的异步任务。服务端应将客户端断开或超时信号继续向下游传递。
+- Next.js Route Handler 可以运行在 Node.js 或 Edge Runtime；本项目需要 Pino、`node:crypto` 和 `process`，因此 API 明确使用 Node.js Runtime。

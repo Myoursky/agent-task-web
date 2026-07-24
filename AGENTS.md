@@ -22,7 +22,7 @@ pnpm install --frozen-lockfile  # 依据锁文件安装依赖
 pnpm dev                       # Webpack 开发服务
 pnpm lint                      # ESLint，禁止 warning
 pnpm format:check              # Prettier 检查
-pnpm typecheck                 # TypeScript 类型检查
+pnpm typecheck                 # 生成 Next.js 路由类型并执行 TypeScript 类型检查
 pnpm test                      # 全部 Vitest 测试
 pnpm build                     # Webpack 生产构建
 pnpm check                     # 按顺序运行全部质量门禁

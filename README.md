@@ -40,7 +40,7 @@ pnpm dev
 ```bash
 pnpm lint          # ESLint 静态检查
 pnpm format:check  # Prettier 格式检查
-pnpm typecheck     # TypeScript strict 类型检查
+pnpm typecheck     # 生成 Next.js 路由类型并执行 TypeScript strict 检查
 pnpm test          # Vitest 单元与接口测试
 pnpm build         # Next.js 生产构建
 pnpm check         # 顺序运行以上全部质量门禁
@@ -52,7 +52,7 @@ pnpm check         # 顺序运行以上全部质量门禁
 
 - `pre-commit`：lint-staged 只检查并修复已暂存的代码、配置和文档文件。
 - `commit-msg`：commitlint 校验 Conventional Commits 格式，标题最长 100 个字符。
-- `pre-push`：运行 TypeScript 类型检查和全部 Vitest 测试。
+- `pre-push`：重新生成 Next.js 路由类型，运行 TypeScript 类型检查和全部 Vitest 测试。
 
 推荐的提交信息：
 

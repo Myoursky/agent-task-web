@@ -160,7 +160,7 @@ flowchart LR
   PreCommit[pre-commit<br/>lint-staged]
   CommitMsg[commit-msg<br/>commitlint]
   Commit[开发者确认提交]
-  PrePush[pre-push<br/>typecheck + test]
+  PrePush[pre-push<br/>typegen + typecheck + test]
   Remote[Push / Pull Request]
   CI[GitHub Actions<br/>pnpm check]
   Merge[允许合并]
@@ -285,7 +285,7 @@ flowchart LR
 
 - 单元测试覆盖纯函数和边界模块；接口测试验证 HTTP 状态、响应合同和请求 ID。
 - 修复缺陷时先增加能够复现问题的测试，再实现修复。
-- `pre-commit` 只处理已暂存文件；`pre-push` 跑类型和测试；CI 执行完整 `pnpm check`。
+- `pre-commit` 只处理已暂存文件；`pre-push` 先生成当前 Next.js 路由类型，再运行类型和测试；CI 执行完整 `pnpm check`。
 - 本地 Hook 可以被跳过，因此主分支保护应要求 CI 成功，不能只依赖 Husky。
 - 锁文件必须提交；CI 使用 `pnpm install --frozen-lockfile` 防止依赖漂移。
 

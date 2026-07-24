@@ -2,6 +2,8 @@
 
 前端开发者 Agent 转型计划的 TypeScript、Node.js 与 Next.js 主线项目。当前阶段已经建立可独立启动、检查、测试和构建的服务端工程底座。
 
+详细设计参见[系统架构说明](docs/ARCHITECTURE.md)和[系统架构图](docs/architecture.svg)。
+
 ## 技术栈
 
 - Node.js 24 LTS

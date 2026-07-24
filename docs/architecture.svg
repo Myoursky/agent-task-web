@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1350" viewBox="0 0 1700 1350" role="img" aria-labelledby="title desc">
+  <title id="title">Agent Task Web 系统架构</title>
+  <desc id="desc">展示当前 Next.js Node.js 服务的请求链路、支撑模块、规划中的业务分层，以及本地 Git Hooks 和 GitHub Actions 质量门禁。</desc>
+
+  <defs>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#172554" />
+      <stop offset="1" stop-color="#1e3a8a" />
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12" />
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155" />
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
+    </marker>
+    <style>
+      .title { font: 700 34px Inter, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #ffffff; }
+      .subtitle { font: 400 16px Inter, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #dbeafe; }
+      .section-title { font: 700 22px Inter, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .section-note { font: 400 14px Inter, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+      .node-title { font: 700 17px Inter, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; text-anchor: middle; }
+      .node-sub { font: 400 13px Inter, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; text-anchor: middle; }
+      .edge-label { font: 600 12px Inter, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; text-anchor: middle; }
+      .legend { font: 500 13px Inter, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #e2e8f0; }
+      .current { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
+      .support { fill: #ecfdf5; stroke: #059669; stroke-width: 2; }
+      .quality { fill: #faf5ff; stroke: #9333ea; stroke-width: 2; }
+      .planned { fill: #f8fafc; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 9 7; }
+      .group { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .group-planned { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 10 8; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 2.2; marker-end: url(#arrow); }
+      .arrow-blue { fill: none; stroke: #2563eb; stroke-width: 2.8; marker-end: url(#arrowBlue); }
+      .arrow-dashed { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 8 7; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1700" height="1350" fill="#f1f5f9" />
+  <rect width="1700" height="108" fill="url(#header)" />
+  <text x="58" y="49" class="title">Agent Task Web 系统架构</text>
+  <text x="58" y="78" class="subtitle">当前工程底座 · Next.js 16 / Node.js 24 / TypeScript strict · 2026-07-14</text>
+
+  <rect x="1230" y="30" width="18" height="18" rx="4" class="current" />
+  <text x="1258" y="44" class="legend">当前运行模块</text>
+  <rect x="1395" y="30" width="18" height="18" rx="4" class="planned" />
+  <text x="1423" y="44" class="legend">规划模块</text>
+  <rect x="1230" y="62" width="18" height="18" rx="4" class="quality" />
+  <text x="1258" y="76" class="legend">质量门禁</text>
+  <rect x="1395" y="62" width="18" height="18" rx="4" class="support" />
+  <text x="1423" y="76" class="legend">支撑能力</text>
+
+  <!-- Runtime request path -->
+  <rect x="42" y="132" width="1616" height="490" rx="22" class="group" filter="url(#shadow)" />
+  <text x="72" y="173" class="section-title">运行时与 HTTP 请求链路</text>
+  <text x="72" y="199" class="section-note">实线表示当前真实调用；所有 API 明确运行在 Next.js Node.js Runtime</text>
+
+  <rect x="82" y="242" width="220" height="96" rx="16" class="current" />
+  <text x="192" y="281" class="node-title">浏览器 / API 客户端</text>
+  <text x="192" y="308" class="node-sub">HTTP Request</text>
+
+  <rect x="386" y="242" width="220" height="96" rx="16" class="current" />
+  <text x="496" y="277" class="node-title">App Router</text>
+  <text x="496" y="302" class="node-sub">GET /api/health</text>
+  <text x="496" y="321" class="node-sub">Route Handler</text>
+
+  <rect x="690" y="230" width="260" height="120" rx="16" class="current" />
+  <text x="820" y="268" class="node-title">withRequestContext</text>
+  <text x="820" y="294" class="node-sub">请求 ID · 子日志器 · 耗时</text>
+  <text x="820" y="317" class="node-sub">错误映射 · 响应 Header</text>
+
+  <rect x="1034" y="242" width="220" height="96" rx="16" class="current" />
+  <text x="1144" y="281" class="node-title">Health Handler</text>
+  <text x="1144" y="308" class="node-sub">状态 · 时间 · Uptime</text>
+
+  <rect x="1338" y="242" width="220" height="96" rx="16" class="current" />
+  <text x="1448" y="281" class="node-title">HTTP Response</text>
+  <text x="1448" y="308" class="node-sub">JSON + x-request-id</text>
+
+  <path d="M302 290 H386" class="arrow-blue" />
+  <text x="344" y="278" class="edge-label">请求</text>
+  <path d="M606 290 H690" class="arrow-blue" />
+  <text x="648" y="278" class="edge-label">包装</text>
+  <path d="M950 290 H1034" class="arrow-blue" />
+  <text x="992" y="278" class="edge-label">调用</text>
+  <path d="M1254 290 H1338" class="arrow-blue" />
+  <text x="1296" y="278" class="edge-label">返回</text>
+
+  <rect x="272" y="424" width="210" height="98" rx="16" class="support" />
+  <text x="377" y="458" class="node-title">Env + Zod</text>
+  <text x="377" y="483" class="node-sub">NODE_ENV / LOG_LEVEL</text>
+  <text x="377" y="504" class="node-sub">启动时失败优先</text>
+
+  <rect x="548" y="424" width="210" height="98" rx="16" class="support" />
+  <text x="653" y="458" class="node-title">Request ID</text>
+  <text x="653" y="483" class="node-sub">Zod UUID 校验</text>
+  <text x="653" y="504" class="node-sub">crypto.randomUUID()</text>
+
+  <rect x="824" y="424" width="210" height="98" rx="16" class="support" />
+  <text x="929" y="458" class="node-title">Pino Logger</text>
+  <text x="929" y="483" class="node-sub">JSON · child logger</text>
+  <text x="929" y="504" class="node-sub">凭据 / Cookie 脱敏</text>
+
+  <rect x="1100" y="424" width="210" height="98" rx="16" class="support" />
+  <text x="1205" y="458" class="node-title">AppError</text>
+  <text x="1205" y="483" class="node-sub">公开错误合同</text>
+  <text x="1205" y="504" class="node-sub">未知异常 → 500</text>
+
+  <rect x="1376" y="424" width="210" height="98" rx="16" class="support" />
+  <text x="1481" y="458" class="node-title">parseInput</text>
+  <text x="1481" y="483" class="node-sub">外部输入 → Zod</text>
+  <text x="1481" y="504" class="node-sub">当前健康路由未使用</text>
+
+  <path d="M653 424 V386 H760 V350" class="arrow" />
+  <path d="M929 424 V350" class="arrow" />
+  <path d="M1205 424 V386 H880 V350" class="arrow" />
+  <path d="M377 424 V386 H1100 V338" class="arrow" />
+  <path d="M1481 424 V386 H1240" class="arrow-dashed" />
+
+  <!-- Startup -->
+  <rect x="42" y="650" width="604" height="256" rx="22" class="group" filter="url(#shadow)" />
+  <text x="72" y="691" class="section-title">服务启动链路</text>
+  <text x="72" y="717" class="section-note">非法环境配置阻止服务带病启动</text>
+
+  <rect x="82" y="758" width="150" height="86" rx="14" class="current" />
+  <text x="157" y="790" class="node-title">Next Runtime</text>
+  <text x="157" y="816" class="node-sub">Node.js 24</text>
+
+  <rect x="270" y="758" width="160" height="86" rx="14" class="current" />
+  <text x="350" y="790" class="node-title">Instrumentation</text>
+  <text x="350" y="816" class="node-sub">register()</text>
+
+  <rect x="468" y="758" width="140" height="86" rx="14" class="support" />
+  <text x="538" y="790" class="node-title">Logger</text>
+  <text x="538" y="816" class="node-sub">加载 Env</text>
+
+  <path d="M232 801 H270" class="arrow" />
+  <path d="M430 801 H468" class="arrow" />
+
+  <!-- Planned architecture -->
+  <rect x="674" y="650" width="984" height="256" rx="22" class="group-planned" />
+  <text x="704" y="691" class="section-title">规划中的业务分层</text>
+  <text x="704" y="717" class="section-note">尚未实现；虚线明确未来允许的单向依赖</text>
+
+  <rect x="714" y="758" width="150" height="86" rx="14" class="planned" />
+  <text x="789" y="790" class="node-title">Route</text>
+  <text x="789" y="816" class="node-sub">协议转换</text>
+
+  <rect x="900" y="758" width="150" height="86" rx="14" class="planned" />
+  <text x="975" y="790" class="node-title">Schema</text>
+  <text x="975" y="816" class="node-sub">输入 / 输出合同</text>
+
+  <rect x="1086" y="758" width="150" height="86" rx="14" class="planned" />
+  <text x="1161" y="790" class="node-title">Service</text>
+  <text x="1161" y="816" class="node-sub">业务用例</text>
+
+  <rect x="1272" y="758" width="150" height="86" rx="14" class="planned" />
+  <text x="1347" y="790" class="node-title">Repository</text>
+  <text x="1347" y="816" class="node-sub">数据访问</text>
+
+  <rect x="1458" y="758" width="150" height="86" rx="14" class="planned" />
+  <text x="1533" y="790" class="node-title">DB / Agent</text>
+  <text x="1533" y="816" class="node-sub">Worker / Queue</text>
+
+  <path d="M864 801 H900" class="arrow-dashed" />
+  <path d="M1050 801 H1086" class="arrow-dashed" />
+  <path d="M1236 801 H1272" class="arrow-dashed" />
+  <path d="M1422 801 H1458" class="arrow-dashed" />
+
+  <!-- Quality gates -->
+  <rect x="42" y="934" width="1616" height="356" rx="22" class="group" filter="url(#shadow)" />
+  <text x="72" y="975" class="section-title">开发与交付质量门禁</text>
+  <text x="72" y="1001" class="section-note">自动检查不自动提交；最终提交内容始终由开发者确认</text>
+
+  <rect x="82" y="1058" width="180" height="96" rx="16" class="quality" />
+  <text x="172" y="1097" class="node-title">开发者</text>
+  <text x="172" y="1124" class="node-sub">git add / commit / push</text>
+
+  <rect x="326" y="1030" width="210" height="74" rx="14" class="quality" />
+  <text x="431" y="1061" class="node-title">pre-commit</text>
+  <text x="431" y="1085" class="node-sub">lint-staged</text>
+
+  <rect x="326" y="1118" width="210" height="74" rx="14" class="quality" />
+  <text x="431" y="1149" class="node-title">commit-msg</text>
+  <text x="431" y="1173" class="node-sub">Conventional Commits</text>
+
+  <rect x="600" y="1058" width="210" height="96" rx="16" class="quality" />
+  <text x="705" y="1097" class="node-title">pre-push</text>
+  <text x="705" y="1124" class="node-sub">typecheck + test</text>
+
+  <rect x="874" y="1058" width="220" height="96" rx="16" class="quality" />
+  <text x="984" y="1097" class="node-title">GitHub Actions</text>
+  <text x="984" y="1124" class="node-sub">Push main / Pull Request</text>
+
+  <rect x="1158" y="1030" width="230" height="152" rx="16" class="quality" />
+  <text x="1273" y="1062" class="node-title">pnpm check</text>
+  <text x="1273" y="1089" class="node-sub">lint · format:check</text>
+  <text x="1273" y="1113" class="node-sub">typecheck · test</text>
+  <text x="1273" y="1137" class="node-sub">production build</text>
+  <text x="1273" y="1161" class="node-sub">frozen lockfile</text>
+
+  <rect x="1452" y="1058" width="150" height="96" rx="16" class="support" />
+  <text x="1527" y="1097" class="node-title">允许合并</text>
+  <text x="1527" y="1124" class="node-sub">质量门禁通过</text>
+
+  <path d="M262 1080 H326" class="arrow" />
+  <path d="M262 1132 H326" class="arrow" />
+  <path d="M536 1106 H600" class="arrow" />
+  <path d="M810 1106 H874" class="arrow" />
+  <path d="M1094 1106 H1158" class="arrow" />
+  <path d="M1388 1106 H1452" class="arrow" />
+
+  <text x="850" y="1325" class="section-note" text-anchor="middle">维护规则：新增顶层模块、外部依赖或调用方向变化时，ARCHITECTURE.md 与本图必须同步更新</text>
+</svg>

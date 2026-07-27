@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1350" viewBox="0 0 1700 1350" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1180" viewBox="0 0 1700 1180" role="img" aria-labelledby="title desc">
   <title id="title">Agent Task Web 系统架构</title>
-  <desc id="desc">展示当前 Next.js Node.js 服务的请求链路、创建任务业务分层、规划中的持久化能力，以及本地 Git Hooks 和 GitHub Actions 质量门禁。</desc>
+  <desc id="desc">展示认证和任务 API 从客户端、Next.js Route、服务、Repository 到 PostgreSQL 的调用方向，以及输入校验、会话、日志和质量门禁。</desc>
 
   <defs>
     <linearGradient id="header" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#172554" />
-      <stop offset="1" stop-color="#1e3a8a" />
+      <stop offset="1" stop-color="#1d4ed8" />
     </linearGradient>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
       <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12" />
@@ -25,191 +25,166 @@
       .node-sub { font: 400 13px Inter, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; text-anchor: middle; }
       .edge-label { font: 600 12px Inter, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; text-anchor: middle; }
       .legend { font: 500 13px Inter, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #e2e8f0; }
-      .current { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
-      .support { fill: #ecfdf5; stroke: #059669; stroke-width: 2; }
+      .runtime { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
+      .business { fill: #ecfdf5; stroke: #059669; stroke-width: 2; }
+      .data { fill: #fff7ed; stroke: #ea580c; stroke-width: 2; }
+      .support { fill: #f8fafc; stroke: #64748b; stroke-width: 1.8; }
       .quality { fill: #faf5ff; stroke: #9333ea; stroke-width: 2; }
-      .planned { fill: #f8fafc; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 9 7; }
       .group { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
-      .group-planned { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 10 8; }
       .arrow { fill: none; stroke: #334155; stroke-width: 2.2; marker-end: url(#arrow); }
       .arrow-blue { fill: none; stroke: #2563eb; stroke-width: 2.8; marker-end: url(#arrowBlue); }
       .arrow-dashed { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 8 7; marker-end: url(#arrow); }
     </style>
   </defs>
 
-  <rect width="1700" height="1350" fill="#f1f5f9" />
+  <rect width="1700" height="1180" fill="#f1f5f9" />
   <rect width="1700" height="108" fill="url(#header)" />
   <text x="58" y="49" class="title">Agent Task Web 系统架构</text>
-  <text x="58" y="78" class="subtitle">工程底座与任务业务骨架 · Next.js 16 / Node.js 24 / TypeScript strict · 2026-07-27</text>
+  <text x="58" y="78" class="subtitle">PostgreSQL · Auth · Multi-tenant Task API · 2026-07-27</text>
 
-  <rect x="1230" y="30" width="18" height="18" rx="4" class="current" />
-  <text x="1258" y="44" class="legend">当前运行模块</text>
-  <rect x="1395" y="30" width="18" height="18" rx="4" class="planned" />
-  <text x="1423" y="44" class="legend">规划模块</text>
-  <rect x="1230" y="62" width="18" height="18" rx="4" class="quality" />
-  <text x="1258" y="76" class="legend">质量门禁</text>
-  <rect x="1395" y="62" width="18" height="18" rx="4" class="support" />
-  <text x="1423" y="76" class="legend">支撑能力</text>
+  <rect x="1188" y="30" width="18" height="18" rx="4" class="runtime" />
+  <text x="1216" y="44" class="legend">HTTP / Runtime</text>
+  <rect x="1360" y="30" width="18" height="18" rx="4" class="business" />
+  <text x="1388" y="44" class="legend">业务层</text>
+  <rect x="1484" y="30" width="18" height="18" rx="4" class="data" />
+  <text x="1512" y="44" class="legend">数据层</text>
+  <rect x="1188" y="62" width="18" height="18" rx="4" class="support" />
+  <text x="1216" y="76" class="legend">支撑能力</text>
+  <rect x="1360" y="62" width="18" height="18" rx="4" class="quality" />
+  <text x="1388" y="76" class="legend">质量门禁</text>
 
-  <!-- Runtime request path -->
-  <rect x="42" y="132" width="1616" height="490" rx="22" class="group" filter="url(#shadow)" />
-  <text x="72" y="173" class="section-title">运行时与 HTTP 请求链路</text>
-  <text x="72" y="199" class="section-note">实线表示当前真实调用；所有 API 明确运行在 Next.js Node.js Runtime</text>
+  <rect x="42" y="132" width="1616" height="362" rx="22" class="group" filter="url(#shadow)" />
+  <text x="72" y="173" class="section-title">HTTP 请求与业务调用链</text>
+  <text x="72" y="199" class="section-note">所有资源访问沿单向依赖流动；Task 查询始终携带当前 userId</text>
 
-  <rect x="82" y="242" width="220" height="96" rx="16" class="current" />
-  <text x="192" y="281" class="node-title">浏览器 / API 客户端</text>
-  <text x="192" y="308" class="node-sub">HTTP Request</text>
+  <rect x="76" y="252" width="190" height="104" rx="16" class="runtime" />
+  <text x="171" y="289" class="node-title">Client</text>
+  <text x="171" y="314" class="node-sub">Cookie + x-request-id</text>
+  <text x="171" y="335" class="node-sub">JSON / Query / Path</text>
 
-  <rect x="386" y="242" width="220" height="96" rx="16" class="current" />
-  <text x="496" y="274" class="node-title">App Router</text>
-  <text x="496" y="299" class="node-sub">GET /api/health</text>
-  <text x="496" y="320" class="node-sub">POST /api/tasks</text>
+  <rect x="330" y="240" width="220" height="128" rx="16" class="runtime" />
+  <text x="440" y="278" class="node-title">Next.js Routes</text>
+  <text x="440" y="303" class="node-sub">/api/auth/*</text>
+  <text x="440" y="324" class="node-sub">/api/tasks*</text>
+  <text x="440" y="345" class="node-sub">/api/health</text>
 
-  <rect x="690" y="230" width="260" height="120" rx="16" class="current" />
-  <text x="820" y="268" class="node-title">withRequestContext</text>
-  <text x="820" y="294" class="node-sub">请求 ID · 子日志器 · 耗时</text>
-  <text x="820" y="317" class="node-sub">错误映射 · 响应 Header</text>
+  <rect x="614" y="240" width="220" height="128" rx="16" class="runtime" />
+  <text x="724" y="278" class="node-title">HTTP Boundary</text>
+  <text x="724" y="303" class="node-sub">withRequestContext</text>
+  <text x="724" y="324" class="node-sub">Zod · requireUser</text>
+  <text x="724" y="345" class="node-sub">DTO / Error Mapping</text>
 
-  <rect x="1034" y="242" width="220" height="96" rx="16" class="current" />
-  <text x="1144" y="281" class="node-title">Route Handler</text>
-  <text x="1144" y="308" class="node-sub">Health / Create Task</text>
+  <rect x="898" y="240" width="220" height="128" rx="16" class="business" />
+  <text x="1008" y="278" class="node-title">Services</text>
+  <text x="1008" y="303" class="node-sub">AuthService</text>
+  <text x="1008" y="324" class="node-sub">TaskService</text>
+  <text x="1008" y="345" class="node-sub">状态规则</text>
 
-  <rect x="1338" y="242" width="220" height="96" rx="16" class="current" />
-  <text x="1448" y="281" class="node-title">HTTP Response</text>
-  <text x="1448" y="308" class="node-sub">JSON + x-request-id</text>
+  <rect x="1182" y="240" width="220" height="128" rx="16" class="data" />
+  <text x="1292" y="278" class="node-title">Repositories</text>
+  <text x="1292" y="303" class="node-sub">UserRepository</text>
+  <text x="1292" y="324" class="node-sub">TaskRepository</text>
+  <text x="1292" y="345" class="node-sub">userId 隔离</text>
 
-  <path d="M302 290 H386" class="arrow-blue" />
-  <text x="344" y="278" class="edge-label">请求</text>
-  <path d="M606 290 H690" class="arrow-blue" />
-  <text x="648" y="278" class="edge-label">包装</text>
-  <path d="M950 290 H1034" class="arrow-blue" />
-  <text x="992" y="278" class="edge-label">调用</text>
-  <path d="M1254 290 H1338" class="arrow-blue" />
-  <text x="1296" y="278" class="edge-label">返回</text>
+  <rect x="1466" y="252" width="154" height="104" rx="16" class="data" />
+  <text x="1543" y="289" class="node-title">PostgreSQL</text>
+  <text x="1543" y="314" class="node-sub">Drizzle ORM</text>
+  <text x="1543" y="335" class="node-sub">Migration</text>
 
-  <rect x="272" y="424" width="210" height="98" rx="16" class="support" />
-  <text x="377" y="458" class="node-title">Env + Zod</text>
-  <text x="377" y="483" class="node-sub">NODE_ENV / LOG_LEVEL</text>
-  <text x="377" y="504" class="node-sub">启动时失败优先</text>
+  <path d="M266 304 H330" class="arrow-blue" />
+  <path d="M550 304 H614" class="arrow-blue" />
+  <path d="M834 304 H898" class="arrow" />
+  <path d="M1118 304 H1182" class="arrow" />
+  <path d="M1402 304 H1466" class="arrow" />
+  <text x="298" y="292" class="edge-label">HTTP</text>
+  <text x="582" y="292" class="edge-label">校验</text>
+  <text x="866" y="292" class="edge-label">命令</text>
+  <text x="1150" y="292" class="edge-label">端口</text>
+  <text x="1434" y="292" class="edge-label">SQL</text>
 
-  <rect x="548" y="424" width="210" height="98" rx="16" class="support" />
-  <text x="653" y="458" class="node-title">Request ID</text>
-  <text x="653" y="483" class="node-sub">Zod UUID 校验</text>
-  <text x="653" y="504" class="node-sub">crypto.randomUUID()</text>
+  <rect x="42" y="522" width="998" height="266" rx="22" class="group" filter="url(#shadow)" />
+  <text x="72" y="563" class="section-title">安全与可观测性支撑</text>
+  <text x="72" y="589" class="section-note">支撑模块不承载业务用例，统一服务所有 Route</text>
 
-  <rect x="824" y="424" width="210" height="98" rx="16" class="support" />
-  <text x="929" y="458" class="node-title">Pino Logger</text>
-  <text x="929" y="483" class="node-sub">JSON · child logger</text>
-  <text x="929" y="504" class="node-sub">凭据 / Cookie 脱敏</text>
+  <rect x="76" y="644" width="170" height="92" rx="14" class="support" />
+  <text x="161" y="678" class="node-title">Zod Env</text>
+  <text x="161" y="704" class="node-sub">DB / Session 配置</text>
 
-  <rect x="1100" y="424" width="210" height="98" rx="16" class="support" />
-  <text x="1205" y="458" class="node-title">AppError</text>
-  <text x="1205" y="483" class="node-sub">公开错误合同</text>
-  <text x="1205" y="504" class="node-sub">未知异常 → 500</text>
+  <rect x="270" y="644" width="170" height="92" rx="14" class="support" />
+  <text x="355" y="678" class="node-title">Session</text>
+  <text x="355" y="704" class="node-sub">HMAC + HttpOnly</text>
 
-  <rect x="1376" y="424" width="210" height="98" rx="16" class="support" />
-  <text x="1481" y="458" class="node-title">parseInput</text>
-  <text x="1481" y="483" class="node-sub">外部输入 → Zod</text>
-  <text x="1481" y="504" class="node-sub">任务 Body 校验</text>
+  <rect x="464" y="644" width="170" height="92" rx="14" class="support" />
+  <text x="549" y="678" class="node-title">Argon2id</text>
+  <text x="549" y="704" class="node-sub">Password Hash</text>
 
-  <path d="M653 424 V386 H760 V350" class="arrow" />
-  <path d="M929 424 V350" class="arrow" />
-  <path d="M1205 424 V386 H880 V350" class="arrow" />
-  <path d="M377 424 V386 H1100 V338" class="arrow" />
-  <path d="M1481 424 V386 H1240" class="arrow-dashed" />
+  <rect x="658" y="644" width="170" height="92" rx="14" class="support" />
+  <text x="743" y="678" class="node-title">Request ID</text>
+  <text x="743" y="704" class="node-sub">UUID Trace</text>
 
-  <!-- Startup -->
-  <rect x="42" y="650" width="604" height="256" rx="22" class="group" filter="url(#shadow)" />
-  <text x="72" y="691" class="section-title">服务启动链路</text>
-  <text x="72" y="717" class="section-note">非法环境配置阻止服务带病启动</text>
+  <rect x="852" y="644" width="154" height="92" rx="14" class="support" />
+  <text x="929" y="678" class="node-title">Safe Logger</text>
+  <text x="929" y="704" class="node-sub">Secret-free</text>
 
-  <rect x="82" y="758" width="150" height="86" rx="14" class="current" />
-  <text x="157" y="790" class="node-title">Next Runtime</text>
-  <text x="157" y="816" class="node-sub">Node.js 24</text>
+  <rect x="1068" y="522" width="590" height="266" rx="22" class="group" filter="url(#shadow)" />
+  <text x="1098" y="563" class="section-title">最小数据模型</text>
+  <text x="1098" y="589" class="section-note">Conversation 与 Run 只保留后续迭代所需骨架</text>
 
-  <rect x="270" y="758" width="160" height="86" rx="14" class="current" />
-  <text x="350" y="790" class="node-title">Instrumentation</text>
-  <text x="350" y="816" class="node-sub">register()</text>
+  <rect x="1102" y="644" width="112" height="92" rx="14" class="data" />
+  <text x="1158" y="678" class="node-title">User</text>
+  <text x="1158" y="704" class="node-sub">email unique</text>
 
-  <rect x="468" y="758" width="140" height="86" rx="14" class="support" />
-  <text x="538" y="790" class="node-title">Logger</text>
-  <text x="538" y="816" class="node-sub">加载 Env</text>
+  <rect x="1242" y="644" width="140" height="92" rx="14" class="data" />
+  <text x="1312" y="678" class="node-title">Conversation</text>
+  <text x="1312" y="704" class="node-sub">userId</text>
 
-  <path d="M232 801 H270" class="arrow" />
-  <path d="M430 801 H468" class="arrow" />
+  <rect x="1410" y="644" width="98" height="92" rx="14" class="data" />
+  <text x="1459" y="678" class="node-title">Task</text>
+  <text x="1459" y="704" class="node-sub">status</text>
 
-  <!-- Task business architecture -->
-  <rect x="674" y="650" width="984" height="256" rx="22" class="group" />
-  <text x="704" y="691" class="section-title">任务业务骨架与持久化规划</text>
-  <text x="704" y="717" class="section-note">实线为当前内存实现；虚线为未来数据库依赖</text>
+  <rect x="1536" y="644" width="88" height="92" rx="14" class="data" />
+  <text x="1580" y="678" class="node-title">Run</text>
+  <text x="1580" y="704" class="node-sub">queued</text>
 
-  <rect x="714" y="758" width="150" height="86" rx="14" class="current" />
-  <text x="789" y="790" class="node-title">Route</text>
-  <text x="789" y="816" class="node-sub">协议转换</text>
+  <path d="M1214 690 H1242" class="arrow" />
+  <path d="M1382 690 H1410" class="arrow" />
+  <path d="M1508 690 H1536" class="arrow" />
 
-  <rect x="900" y="758" width="150" height="86" rx="14" class="current" />
-  <text x="975" y="790" class="node-title">Schema</text>
-  <text x="975" y="816" class="node-sub">输入 / 输出合同</text>
+  <rect x="42" y="816" width="1616" height="302" rx="22" class="group" filter="url(#shadow)" />
+  <text x="72" y="857" class="section-title">开发、测试与交付</text>
+  <text x="72" y="883" class="section-note">单元测试保持快速；集成测试从迁移目录驱动独立 PostgreSQL 测试库</text>
 
-  <rect x="1086" y="758" width="150" height="86" rx="14" class="current" />
-  <text x="1161" y="790" class="node-title">Service</text>
-  <text x="1161" y="816" class="node-sub">Create Task</text>
+  <rect x="82" y="952" width="210" height="96" rx="16" class="quality" />
+  <text x="187" y="990" class="node-title">Developer</text>
+  <text x="187" y="1016" class="node-sub">lint · typecheck</text>
 
-  <rect x="1272" y="758" width="150" height="86" rx="14" class="current" />
-  <text x="1347" y="790" class="node-title">Repository</text>
-  <text x="1347" y="816" class="node-sub">端口 + 内存替身</text>
+  <rect x="352" y="952" width="210" height="96" rx="16" class="quality" />
+  <text x="457" y="990" class="node-title">Unit Tests</text>
+  <text x="457" y="1016" class="node-sub">Auth / Session / State</text>
 
-  <rect x="1458" y="758" width="150" height="86" rx="14" class="planned" />
-  <text x="1533" y="790" class="node-title">PostgreSQL</text>
-  <text x="1533" y="816" class="node-sub">持久化适配器</text>
+  <rect x="622" y="940" width="250" height="120" rx="16" class="quality" />
+  <text x="747" y="978" class="node-title">Integration Tests</text>
+  <text x="747" y="1004" class="node-sub">Migration · Real SQL</text>
+  <text x="747" y="1027" class="node-sub">Isolation · Rollback</text>
 
-  <path d="M864 801 H900" class="arrow" />
-  <path d="M1050 801 H1086" class="arrow" />
-  <path d="M1236 801 H1272" class="arrow" />
-  <path d="M1422 801 H1458" class="arrow-dashed" />
+  <rect x="932" y="952" width="210" height="96" rx="16" class="quality" />
+  <text x="1037" y="990" class="node-title">Next Build</text>
+  <text x="1037" y="1016" class="node-sub">Webpack Production</text>
 
-  <!-- Quality gates -->
-  <rect x="42" y="934" width="1616" height="356" rx="22" class="group" filter="url(#shadow)" />
-  <text x="72" y="975" class="section-title">开发与交付质量门禁</text>
-  <text x="72" y="1001" class="section-note">自动检查不自动提交；最终提交内容始终由开发者确认</text>
+  <rect x="1202" y="940" width="250" height="120" rx="16" class="quality" />
+  <text x="1327" y="978" class="node-title">GitHub Actions</text>
+  <text x="1327" y="1004" class="node-sub">Node.js 24</text>
+  <text x="1327" y="1027" class="node-sub">PostgreSQL Service</text>
 
-  <rect x="82" y="1058" width="180" height="96" rx="16" class="quality" />
-  <text x="172" y="1097" class="node-title">开发者</text>
-  <text x="172" y="1124" class="node-sub">git add / commit / push</text>
+  <rect x="1512" y="952" width="110" height="96" rx="16" class="business" />
+  <text x="1567" y="990" class="node-title">Ready</text>
+  <text x="1567" y="1016" class="node-sub">pnpm check</text>
 
-  <rect x="326" y="1030" width="210" height="74" rx="14" class="quality" />
-  <text x="431" y="1061" class="node-title">pre-commit</text>
-  <text x="431" y="1085" class="node-sub">lint-staged</text>
+  <path d="M292 1000 H352" class="arrow" />
+  <path d="M562 1000 H622" class="arrow" />
+  <path d="M872 1000 H932" class="arrow" />
+  <path d="M1142 1000 H1202" class="arrow" />
+  <path d="M1452 1000 H1512" class="arrow" />
 
-  <rect x="326" y="1118" width="210" height="74" rx="14" class="quality" />
-  <text x="431" y="1149" class="node-title">commit-msg</text>
-  <text x="431" y="1173" class="node-sub">Conventional Commits</text>
-
-  <rect x="600" y="1058" width="210" height="96" rx="16" class="quality" />
-  <text x="705" y="1097" class="node-title">pre-push</text>
-  <text x="705" y="1124" class="node-sub">typecheck + test</text>
-
-  <rect x="874" y="1058" width="220" height="96" rx="16" class="quality" />
-  <text x="984" y="1097" class="node-title">GitHub Actions</text>
-  <text x="984" y="1124" class="node-sub">Push main / Pull Request</text>
-
-  <rect x="1158" y="1030" width="230" height="152" rx="16" class="quality" />
-  <text x="1273" y="1062" class="node-title">pnpm check</text>
-  <text x="1273" y="1089" class="node-sub">lint · format:check</text>
-  <text x="1273" y="1113" class="node-sub">typecheck · test</text>
-  <text x="1273" y="1137" class="node-sub">production build</text>
-  <text x="1273" y="1161" class="node-sub">frozen lockfile</text>
-
-  <rect x="1452" y="1058" width="150" height="96" rx="16" class="support" />
-  <text x="1527" y="1097" class="node-title">允许合并</text>
-  <text x="1527" y="1124" class="node-sub">质量门禁通过</text>
-
-  <path d="M262 1080 H326" class="arrow" />
-  <path d="M262 1132 H326" class="arrow" />
-  <path d="M536 1106 H600" class="arrow" />
-  <path d="M810 1106 H874" class="arrow" />
-  <path d="M1094 1106 H1158" class="arrow" />
-  <path d="M1388 1106 H1452" class="arrow" />
-
-  <text x="850" y="1325" class="section-note" text-anchor="middle">维护规则：新增顶层模块、外部依赖或调用方向变化时，ARCHITECTURE.md 与本图必须同步更新</text>
+  <text x="850" y="1152" class="section-note" text-anchor="middle">维护规则：数据模型、调用方向、认证合同或外部依赖变化时，ARCHITECTURE.md 与本图必须同步更新</text>
 </svg>

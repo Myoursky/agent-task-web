@@ -9,9 +9,10 @@ export interface RequestContext {
   requestId: string;
 }
 
-type RouteHandler = (
+type RouteHandler<TRouteContext> = (
   request: Request,
   context: RequestContext,
+  routeContext: TRouteContext,
 ) => Promise<Response> | Response;
 
 interface ErrorBody {
@@ -21,6 +22,26 @@ interface ErrorBody {
     requestId: string;
     details?: unknown;
   };
+}
+
+function safeErrorForLog(error: unknown): {
+  name: string;
+  code?: string;
+  status?: number;
+} {
+  if (error instanceof AppError) {
+    return {
+      name: error.name,
+      code: error.code,
+      status: error.status,
+    };
+  }
+
+  if (error instanceof Error) {
+    return { name: error.name };
+  }
+
+  return { name: 'UnknownError' };
 }
 
 function errorResponse(error: unknown, requestId: string): Response {
@@ -49,19 +70,27 @@ function errorResponse(error: unknown, requestId: string): Response {
   );
 }
 
-export function withRequestContext(
-  handler: RouteHandler,
-): (request: Request) => Promise<Response> {
-  return async (request) => {
+interface EmptyRouteContext {
+  params: Promise<Record<string, never>>;
+}
+
+export function withRequestContext<TRouteContext = EmptyRouteContext>(
+  handler: RouteHandler<TRouteContext>,
+): (request: Request, routeContext: TRouteContext) => Promise<Response> {
+  return async (request, routeContext) => {
     const requestId = resolveRequestId(request.headers);
     const requestLogger = logger.child({ requestId });
     const startedAt = performance.now();
 
     try {
-      const response = await handler(request, {
-        logger: requestLogger,
-        requestId,
-      });
+      const response = await handler(
+        request,
+        {
+          logger: requestLogger,
+          requestId,
+        },
+        routeContext,
+      );
 
       response.headers.set('x-request-id', requestId);
       requestLogger.info(
@@ -81,7 +110,7 @@ export function withRequestContext(
       requestLogger.error(
         {
           durationMs: Math.round(performance.now() - startedAt),
-          error,
+          error: safeErrorForLog(error),
           method: request.method,
           path: new URL(request.url).pathname,
           status: response.status,

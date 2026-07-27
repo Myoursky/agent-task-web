@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: agent_task
+      POSTGRES_PASSWORD: agent_task
+      POSTGRES_USER: agent_task
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U agent_task -d agent_task']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  postgres-test:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: agent_task_test
+      POSTGRES_PASSWORD: agent_task
+      POSTGRES_USER: agent_task
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U agent_task -d agent_task_test']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    ports:
+      - '5433:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+
+volumes:
+  postgres-data:

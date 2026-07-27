@@ -78,6 +78,7 @@ git commit -m "feat(server): initialize service foundation"
 - `src/server/schemas/`：集中放置外部输入合同；业务代码通过 `parseInput` 获取经过校验的类型安全数据。
 - `src/server/http/route-handler.ts`：统一建立请求上下文、记录结构化访问日志并映射错误响应。
 - `src/server/errors/`：使用 `AppError` 表达可公开的错误码、HTTP 状态和详情。
+- `POST /api/tasks`：校验 JSON 输入并通过 Service 和 Repository 端口创建任务，当前使用非持久化的内存适配器。
 - `x-request-id`：只接受合法 UUID；缺失或非法时由服务生成，并同时写入响应头、响应体和日志。
 - 日志中的认证信息和 Cookie 默认脱敏。
 
@@ -106,26 +107,44 @@ git commit -m "feat(server): initialize service foundation"
 }
 ```
 
+创建任务请求示例：
+
+```http
+POST /api/tasks
+Content-Type: application/json
+
+{
+  "title": "学习 Node.js",
+  "priority": "high"
+}
+```
+
+当前任务 Repository 是用于本地联调和测试的内存适配器，进程重启后数据会丢失，不应当作生产存储。
+
 ## 目录结构
 
 ```text
 agent-task-web/
 ├── src/
 │   ├── app/                    # 页面与 Route Handlers
-│   │   └── api/health/         # 健康检查
+│   │   └── api/
+│   │       ├── health/         # 健康检查
+│   │       └── tasks/          # 创建任务
 │   ├── instrumentation.ts      # Node 服务启动校验
 │   └── server/
 │       ├── config/             # 环境配置
 │       ├── errors/             # 领域错误与 HTTP 映射
 │       ├── http/               # 请求上下文、请求 ID
-│       └── schemas/            # Zod 外部输入合同
+│       ├── repositories/       # 数据访问端口与临时内存适配器
+│       ├── schemas/            # Zod 外部输入和输出合同
+│       └── services/           # 业务用例
 ├── tests/
 │   ├── unit/
 │   └── integration/
 └── worker/                     # 后续长任务 Node Worker（规划）
 ```
 
-后续业务模块保持 `Route Handler → Schema → Service → Repository` 的单向依赖。页面/API 层不直接访问数据库，Service 不依赖 HTTP 对象。
+业务模块保持 `Route Handler → Schema → Service → Repository` 的单向依赖。页面/API 层不直接访问数据库，Service 不依赖 HTTP 对象。
 
 ## Node.js 与浏览器运行时的关键差异
 

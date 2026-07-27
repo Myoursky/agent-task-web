@@ -1,7 +1,6 @@
 # Agent Task Web 架构说明
 
-> 文档基线：2026-07-14，提交 `8c88df6` 之后的工程状态。  
-> 当前阶段：Node.js/Next.js 服务端工程底座，尚未进入数据库、认证、Agent Runtime 和 Worker 的业务实现阶段。
+> 文档基线：2026-07-27 的当前工程状态。当前阶段为 Node.js/Next.js 服务端工程底座与首个任务业务骨架；数据库、认证、Agent Runtime 和 Worker 尚未实现。
 
 ![Agent Task Web 当前架构](./architecture.svg)
 
@@ -12,10 +11,11 @@ Agent Task Web 是前端开发者 Agent 转型计划的 TypeScript、Node.js 与
 - 可独立安装、启动、检查、测试和生产构建。
 - 所有环境变量和外部输入具备运行时校验入口。
 - HTTP 请求具有请求 ID、结构化日志和统一错误响应。
+- `POST /api/tasks` 已建立 `Route → Schema → Service → Repository` 示例链路，Repository 当前为内存适配器。
 - 本地 Git Hooks 与 GitHub Actions 固化质量门禁。
 - 为后续 `Route Handler → Schema → Service → Repository` 分层预留稳定边界。
 
-当前不在实现范围内的模块包括：数据库、认证授权、业务 Service/Repository、Agent Runtime、工具执行、异步 Worker、Redis、消息队列和正式部署平台。
+当前不在实现范围内的模块包括：持久化数据库适配器、认证授权、Agent Runtime、工具执行、异步 Worker、Redis、消息队列和正式部署平台。
 
 ## 2. 架构目标
 
@@ -33,7 +33,8 @@ flowchart TB
   Client[浏览器 / API 客户端]
 
   subgraph Runtime[Next.js Node.js Runtime]
-    Route[App Router / Route Handler]
+    HealthRoute[GET /api/health]
+    TaskRoute[POST /api/tasks]
     Context[withRequestContext]
     Handler[Health Handler]
     RequestId[Request ID]
@@ -44,17 +45,23 @@ flowchart TB
     Instrumentation[Next Instrumentation]
   end
 
-  subgraph Planned[规划中的业务边界 - 尚未实现]
-    Schema[Route Schema]
-    Service[Service / Use Case]
-    Repository[Repository]
+  subgraph TaskBusiness[当前任务业务骨架]
+    TaskSchema[Task Zod Schema]
+    TaskService[CreateTaskService]
+    TaskRepository[TaskRepository]
+    Memory[(In-memory Adapter)]
+  end
+
+  subgraph Planned[规划中的持久化与运行时]
     Database[(PostgreSQL)]
     Agent[Agent Runtime / Tools]
     Worker[Worker / Queue]
   end
 
-  Client -->|HTTP Request| Route
-  Route --> Context
+  Client -->|Health Request| HealthRoute
+  Client -->|Create Task| TaskRoute
+  HealthRoute --> Context
+  TaskRoute --> Context
   Context --> RequestId
   Context --> Logger
   Context --> Error
@@ -64,17 +71,18 @@ flowchart TB
   Instrumentation --> Logger
   Logger --> Env
 
-  Route -.未来.-> Schema
-  Schema -.未来.-> Service
-  Service -.未来.-> Repository
-  Repository -.未来.-> Database
-  Service -.未来.-> Agent
-  Service -.未来.-> Worker
+  TaskRoute --> TaskSchema
+  TaskSchema --> TaskService
+  TaskService --> TaskRepository
+  TaskRepository --> Memory
+  TaskRepository -.未来.-> Database
+  TaskService -.未来.-> Agent
+  TaskService -.未来.-> Worker
 
   Handler -->|HTTP Response + x-request-id| Client
 ```
 
-图中实线代表当前已经存在的调用，虚线代表规划中的依赖方向。规划模块不得反向依赖 Route Handler 或 Next.js 的 `Request`、`Response` 对象。
+图中实线代表当前已经存在的调用，虚线代表规划中的依赖方向。Task Service 不接收 Next.js 的 `Request`、`Response`，内存 Repository 只用于本地联调和测试，不提供持久化保证。
 
 ## 4. 当前模块职责
 
@@ -82,18 +90,22 @@ flowchart TB
 | ---------- | ----------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------ |
 | 页面层     | `src/app/page.tsx`、`layout.tsx`                            | 提供最小启动页面和全局布局                                   | React、Next.js                 |
 | API 路由   | `src/app/api/health/route.ts`                               | 声明 Node.js Runtime，返回进程健康状态                       | HTTP 上下文、环境配置          |
+| 任务路由   | `src/app/api/tasks/route.ts`                                | 校验媒体类型、请求体大小和任务输入，映射 201 响应            | HTTP 上下文、Schema、Service   |
 | 启动入口   | `src/instrumentation.ts`                                    | Node.js Runtime 启动时初始化日志并触发环境校验               | Logger、Env                    |
 | 环境配置   | `src/server/config/env.ts`                                  | 使用 Zod 校验 `process.env`，提供类型安全配置                | Zod                            |
 | 请求上下文 | `src/server/http/route-handler.ts`                          | 建立请求 ID、子日志器、耗时统计、统一成功/失败日志和错误响应 | Request ID、Logger、AppError   |
 | 请求 ID    | `src/server/http/request-id.ts`                             | 校验传入 UUID；非法或缺失时生成 UUID                         | Zod、`node:crypto`             |
 | 应用错误   | `src/server/errors/app-error.ts`                            | 表达公开错误码、HTTP 状态、消息和可选详情                    | 无框架依赖                     |
 | 输入校验   | `src/server/schemas/input.ts`                               | 将 Zod 校验失败映射为 `VALIDATION_ERROR`                     | Zod、AppError                  |
+| 任务合同   | `src/server/schemas/task.ts`                                | 定义创建任务输入、优先级和成功响应 DTO                       | Zod                            |
+| 任务服务   | `src/server/services/create-task.ts`                        | 表达创建任务用例并依赖 Repository 端口                       | Task Repository                |
+| 任务仓储   | `src/server/repositories/task-repository.ts`                | 定义数据访问端口并提供可注入、可控的内存测试替身             | `node:crypto`                  |
 | 日志       | `src/server/logger.ts`                                      | Pino JSON 日志、服务字段、环境字段和敏感字段脱敏             | Pino、Env                      |
 | 测试       | `tests/unit`、`tests/integration`                           | 验证配置、输入、请求 ID、健康检查和错误合同                  | Vitest、被测模块               |
 | 本地门禁   | `.husky`、`lint-staged.config.mjs`、`commitlint.config.mjs` | 提交前格式/静态检查、提交信息检查、推送前类型与测试          | Husky、lint-staged、commitlint |
 | CI 门禁    | `.github/workflows/ci.yml`                                  | Node.js 24 环境冻结安装依赖并执行 `pnpm check`               | GitHub Actions、pnpm           |
 
-`parseInput` 已提供但当前健康检查没有 Body、Query 或 Path 参数，因此暂未被健康检查路由调用。新增带输入的接口时必须使用它或等价的 Zod Schema 入口。
+健康检查没有 Body、Query 或 Path 参数；创建任务路由已使用 `parseInput` 校验 JSON Body。新增带输入的接口时必须复用它或等价的 Zod Schema 入口。
 
 ## 5. 模块调用情况
 
@@ -179,8 +191,9 @@ flowchart LR
 | `withRequestContext` | `AppError`             | 已实现         | 只有明确可公开的错误使用 AppError             |
 | `logger`             | `env`                  | 已实现         | 日志级别和环境信息来自已校验配置              |
 | `parseInput`         | Zod Schema             | 已实现基础能力 | 新增接口时按输入边界创建专用 Schema           |
-| Route Handler        | Service                | 规划           | Route 只做协议转换，不承载业务规则            |
-| Service              | Repository             | 规划           | Service 不依赖 HTTP、Next.js 或数据库驱动细节 |
+| Tasks Route          | Task Schema / Service  | 已实现         | Route 只做协议转换，不承载业务规则            |
+| CreateTaskService    | TaskRepository         | 已实现         | Service 不依赖 HTTP、Next.js 或数据库驱动细节 |
+| TaskRepository       | In-memory Adapter      | 临时实现       | 仅供本地联调和测试，不提供持久化保证          |
 | Repository           | Database               | 规划           | 数据访问和事务边界集中管理                    |
 | Service              | Agent Runtime / Worker | 规划           | 长任务不得阻塞请求线程                        |
 
@@ -319,9 +332,9 @@ flowchart LR
 
 ## 11. 当前缺口与建议演进顺序
 
-1. **建立业务骨架**：新增 `services`、`repositories`、领域模型和每层测试示例。
-2. **定义 API 合同**：为输入、输出和错误码建立 Zod Schema；评估生成 OpenAPI。
-3. **数据库基础设施**：接入 PostgreSQL/Drizzle，明确连接池、事务、迁移和测试数据库策略。
+1. **扩展业务骨架**：以创建任务链路为基线，继续补充查询和状态更新等用例。
+2. **完善 API 合同**：已有任务输入输出 Zod Schema，后续评估生成 OpenAPI。
+3. **数据库基础设施**：用 PostgreSQL/Drizzle 适配器替换临时内存 Repository，明确连接池、事务、迁移和测试数据库策略。
 4. **认证授权**：区分身份认证与资源授权，建立统一会话和权限中间层。
 5. **Agent Runtime**：定义模型调用、Tool Schema、超时、取消、重试、幂等和成本记录。
 6. **异步任务**：长任务进入 Worker/Queue，定义任务状态机、失败重试、死信和重复消费策略。

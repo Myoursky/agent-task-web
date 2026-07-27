@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1350" viewBox="0 0 1700 1350" role="img" aria-labelledby="title desc">
   <title id="title">Agent Task Web 系统架构</title>
-  <desc id="desc">展示当前 Next.js Node.js 服务的请求链路、支撑模块、规划中的业务分层，以及本地 Git Hooks 和 GitHub Actions 质量门禁。</desc>
+  <desc id="desc">展示当前 Next.js Node.js 服务的请求链路、创建任务业务分层、规划中的持久化能力，以及本地 Git Hooks 和 GitHub Actions 质量门禁。</desc>
 
   <defs>
     <linearGradient id="header" x1="0" y1="0" x2="1" y2="1">
@@ -40,7 +40,7 @@
   <rect width="1700" height="1350" fill="#f1f5f9" />
   <rect width="1700" height="108" fill="url(#header)" />
   <text x="58" y="49" class="title">Agent Task Web 系统架构</text>
-  <text x="58" y="78" class="subtitle">当前工程底座 · Next.js 16 / Node.js 24 / TypeScript strict · 2026-07-14</text>
+  <text x="58" y="78" class="subtitle">工程底座与任务业务骨架 · Next.js 16 / Node.js 24 / TypeScript strict · 2026-07-27</text>
 
   <rect x="1230" y="30" width="18" height="18" rx="4" class="current" />
   <text x="1258" y="44" class="legend">当前运行模块</text>
@@ -61,9 +61,9 @@
   <text x="192" y="308" class="node-sub">HTTP Request</text>
 
   <rect x="386" y="242" width="220" height="96" rx="16" class="current" />
-  <text x="496" y="277" class="node-title">App Router</text>
-  <text x="496" y="302" class="node-sub">GET /api/health</text>
-  <text x="496" y="321" class="node-sub">Route Handler</text>
+  <text x="496" y="274" class="node-title">App Router</text>
+  <text x="496" y="299" class="node-sub">GET /api/health</text>
+  <text x="496" y="320" class="node-sub">POST /api/tasks</text>
 
   <rect x="690" y="230" width="260" height="120" rx="16" class="current" />
   <text x="820" y="268" class="node-title">withRequestContext</text>
@@ -71,8 +71,8 @@
   <text x="820" y="317" class="node-sub">错误映射 · 响应 Header</text>
 
   <rect x="1034" y="242" width="220" height="96" rx="16" class="current" />
-  <text x="1144" y="281" class="node-title">Health Handler</text>
-  <text x="1144" y="308" class="node-sub">状态 · 时间 · Uptime</text>
+  <text x="1144" y="281" class="node-title">Route Handler</text>
+  <text x="1144" y="308" class="node-sub">Health / Create Task</text>
 
   <rect x="1338" y="242" width="220" height="96" rx="16" class="current" />
   <text x="1448" y="281" class="node-title">HTTP Response</text>
@@ -110,7 +110,7 @@
   <rect x="1376" y="424" width="210" height="98" rx="16" class="support" />
   <text x="1481" y="458" class="node-title">parseInput</text>
   <text x="1481" y="483" class="node-sub">外部输入 → Zod</text>
-  <text x="1481" y="504" class="node-sub">当前健康路由未使用</text>
+  <text x="1481" y="504" class="node-sub">任务 Body 校验</text>
 
   <path d="M653 424 V386 H760 V350" class="arrow" />
   <path d="M929 424 V350" class="arrow" />
@@ -138,34 +138,34 @@
   <path d="M232 801 H270" class="arrow" />
   <path d="M430 801 H468" class="arrow" />
 
-  <!-- Planned architecture -->
-  <rect x="674" y="650" width="984" height="256" rx="22" class="group-planned" />
-  <text x="704" y="691" class="section-title">规划中的业务分层</text>
-  <text x="704" y="717" class="section-note">尚未实现；虚线明确未来允许的单向依赖</text>
+  <!-- Task business architecture -->
+  <rect x="674" y="650" width="984" height="256" rx="22" class="group" />
+  <text x="704" y="691" class="section-title">任务业务骨架与持久化规划</text>
+  <text x="704" y="717" class="section-note">实线为当前内存实现；虚线为未来数据库依赖</text>
 
-  <rect x="714" y="758" width="150" height="86" rx="14" class="planned" />
+  <rect x="714" y="758" width="150" height="86" rx="14" class="current" />
   <text x="789" y="790" class="node-title">Route</text>
   <text x="789" y="816" class="node-sub">协议转换</text>
 
-  <rect x="900" y="758" width="150" height="86" rx="14" class="planned" />
+  <rect x="900" y="758" width="150" height="86" rx="14" class="current" />
   <text x="975" y="790" class="node-title">Schema</text>
   <text x="975" y="816" class="node-sub">输入 / 输出合同</text>
 
-  <rect x="1086" y="758" width="150" height="86" rx="14" class="planned" />
+  <rect x="1086" y="758" width="150" height="86" rx="14" class="current" />
   <text x="1161" y="790" class="node-title">Service</text>
-  <text x="1161" y="816" class="node-sub">业务用例</text>
+  <text x="1161" y="816" class="node-sub">Create Task</text>
 
-  <rect x="1272" y="758" width="150" height="86" rx="14" class="planned" />
+  <rect x="1272" y="758" width="150" height="86" rx="14" class="current" />
   <text x="1347" y="790" class="node-title">Repository</text>
-  <text x="1347" y="816" class="node-sub">数据访问</text>
+  <text x="1347" y="816" class="node-sub">端口 + 内存替身</text>
 
   <rect x="1458" y="758" width="150" height="86" rx="14" class="planned" />
-  <text x="1533" y="790" class="node-title">DB / Agent</text>
-  <text x="1533" y="816" class="node-sub">Worker / Queue</text>
+  <text x="1533" y="790" class="node-title">PostgreSQL</text>
+  <text x="1533" y="816" class="node-sub">持久化适配器</text>
 
-  <path d="M864 801 H900" class="arrow-dashed" />
-  <path d="M1050 801 H1086" class="arrow-dashed" />
-  <path d="M1236 801 H1272" class="arrow-dashed" />
+  <path d="M864 801 H900" class="arrow" />
+  <path d="M1050 801 H1086" class="arrow" />
+  <path d="M1236 801 H1272" class="arrow" />
   <path d="M1422 801 H1458" class="arrow-dashed" />
 
   <!-- Quality gates -->
